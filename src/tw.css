@@ -1,12 +1,11 @@
-/* The app stylesheet: Tailwind CSS v4 with Felt's theme, then the shared component CSS and
-   the app's layout (design.css) in the components layer, so utilities override both.
+/* The app stylesheet: Tailwind CSS v4 with Felt's theme, then the app's layout (design.css) in
+   the components layer, so utilities and /ui's components override it. Since 0.14 nothing comes
+   from components.css or legacy.css.
    The Tailwind CLI keeps the package's url()s as written; build.sh copies fonts/ and
    felt/ beside dist/app.css to match. */
 @import "tailwindcss" source(none);
 @source "./App.jsx";
 @import "@doshi-experiments/design-system/tailwind.css";
-@import "@doshi-experiments/design-system/components.css" layer(components);
-@import "../node_modules/@doshi-experiments/design-system/dist/legacy.css" layer(components);
 @import "./design.css" layer(components);
 
 html,body,#root{margin:0;padding:0;min-height:100%}
