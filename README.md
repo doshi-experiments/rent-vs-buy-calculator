@@ -375,9 +375,11 @@ checks it against the lockfile's integrity hash. Never edit it by hand; upgrade 
 the design-system repository's central `npm run rollout` command.
 
 Styles are built with Tailwind CSS v4 (`@tailwindcss/cli`). `src/tw.css` imports
-Tailwind, Felt's theme (`@doshi-experiments/design-system/tailwind.css`), the shared
-`components.css`, `legacy.css` and the app's `design.css` (its grids and breakpoints) in
-the components layer, so utilities override them. Markup is styled with utilities; inline
+Tailwind, Felt's theme (`@doshi-experiments/design-system/tailwind.css`) and the app's
+`design.css` (its grids and breakpoints) in the components layer, so utilities and the
+shared `/ui` components override it. Since design system 0.14 the shared components
+(fields, sliders, cards, metrics, the ledger table, the header) all come from `/ui`;
+nothing comes from `components.css`, `legacy.css` or `/react`. Markup is styled with utilities; inline
 styles remain only where a value depends on state. Felt's utilities read the same `--ds-*` tokens as the
 charts' `palette()`: `bg-raised`, `text-ink-secondary`, `border-line`, `action-link`,
 `signal`. There is no `text-signal`; owning text stays `action-link`. The CLI keeps the

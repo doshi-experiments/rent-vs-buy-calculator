@@ -1,5 +1,6 @@
-import {HelpPopover, SegmentedControl, NumericField, RangeField, Card, FieldGroup, Metric as SharedMetric, DataRow, DataTable, PageHeader, SiteHeader, Disclosure} from "@doshi-experiments/design-system/react";
-import {Button} from "@doshi-experiments/design-system/ui";
+import {Button, HelpPopover, SegmentedControl, NumericField, RangeField, Card, FieldSet, FieldLegend, FieldDescription, FieldGroup,
+  Metric as SharedMetric, DataRow, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, PageHeader, SiteHeader,
+  Disclosure, DisclosureSummary, DisclosureContent} from "@doshi-experiments/design-system/ui";
 import { resolveTokens } from "@doshi-experiments/design-system";
 import {createAppearanceController} from "@doshi-experiments/design-system/theme";
 import React, { useState, useMemo } from "react";
@@ -1269,14 +1270,21 @@ function SliderRow({label, value, onChange, min, max, step, suffix, prefix}) {
 }
 
 function Group({title, children, note, tip}) {
-  return <FieldGroup title={title} description={note} help={tip && <Info text={tip} label={title} />}>{children}</FieldGroup>;
+  return <FieldSet>
+    <FieldLegend>{title}</FieldLegend>
+    {(note || tip) && <FieldDescription>{note}{tip && <Info text={tip} label={title} />}</FieldDescription>}
+    <FieldGroup>{children}</FieldGroup>
+  </FieldSet>;
 }
+
+// Fields side by side: two across, four on a tablet, where the inputs span the full width.
+const fieldRow = "gap-3 max-[380.98px]:grid-cols-2 sm:max-lg:grid-cols-4";
 
 // A panel inside another panel is a flat section of it, not a second raised card.
 const InPanel = React.createContext(false);
 function Panel({children, className}) {
   const nested = React.useContext(InPanel);
-  return <InPanel.Provider value={true}><Card className={className} variant={nested ? "flat" : undefined}>{children}</Card></InPanel.Provider>;
+  return <InPanel.Provider value={true}><Card render={<section />} className={className} variant={nested ? "flat" : "default"}>{children}</Card></InPanel.Provider>;
 }
 
 function Row({label, value, tone, strong, tip}) {
@@ -1876,7 +1884,7 @@ function CompareTab({ raw, set, p, cmp, onLoadA }) {
             onChange={(v) => set("cpRemodelLOC")(v)}
           />
         </div>
-        <div className="ds-field-grid rvb-fields">
+        <FieldGroup className={fieldRow}>
           <Field label="Total available cash" prefix="$" step={25000}
                  value={raw.cpCash} onChange={set("cpCash")}
                  hint={"Down payment, " + (us ? "closing costs" : "transfer tax") +
@@ -1886,7 +1894,7 @@ function CompareTab({ raw, set, p, cmp, onLoadA }) {
                    value={raw.cpLOCRate} onChange={set("cpLOCRate")}
                    hint="Interest-only minimum, paid monthly" />
           )}
-        </div>
+        </FieldGroup>
         <p className="text-caption text-ink-secondary mt-2 max-w-[760px]">
           {locMode
             ? "Each property takes its closing costs out of this pot on day one and " +
@@ -1914,14 +1922,14 @@ function CompareTab({ raw, set, p, cmp, onLoadA }) {
                 </Button>
               )}
             </div>
-            <div className="ds-field-grid rvb-fields mt-3">
+            <FieldGroup className={`${fieldRow} mt-3`}>
               {CP_FIELDS.map(([k, label, prefix, suffix, step]) => (
                 <Field key={k}
                        label={us ? { "Strata fee": "HOA dues", "Suite rent": "Rental income" }[label] || label : label}
                        prefix={prefix} suffix={suffix} step={step}
                        value={raw["cp" + id + k]} onChange={set("cp" + id + k)} />
               ))}
-            </div>
+            </FieldGroup>
           </Panel>
         ))}
       </div>
@@ -2180,7 +2188,7 @@ function InvestTab({ raw, set, setRaw, p, iv }) {
       <div className="rvb-pair mb-5">
         <Panel>
           <h2 className="text-card font-medium mb-3">The purchase</h2>
-          <div className="ds-field-grid rvb-fields">
+          <FieldGroup className={fieldRow}>
             <Field label="Purchase price" prefix="$" step={25000}
                    value={raw.ivPrice} onChange={set("ivPrice")} />
             <Field label="Down payment" suffix="%" step={5}
@@ -2199,7 +2207,7 @@ function InvestTab({ raw, set, setRaw, p, iv }) {
             <Field label="Work before the first tenant" prefix="$" step={5000}
                    value={raw.ivInitialCapex} onChange={set("ivInitialCapex")}
                    tip="Paint, appliances, permits, anything the place needs before it can be let. It comes out of your pocket at closing and it raises your cost base, so it reduces the taxable gain when you eventually sell." />
-          </div>
+          </FieldGroup>
           <div className="mt-4">
             <Row label="Mortgage" value={usd(iv.loan)} />
             <Row label="Mortgage payment" value={usd(iv.payment) + "/mo"}
@@ -2216,7 +2224,7 @@ function InvestTab({ raw, set, setRaw, p, iv }) {
 
         <Panel>
           <h2 className="text-card font-medium mb-3">Running it</h2>
-          <div className="ds-field-grid rvb-fields">
+          <FieldGroup className={fieldRow}>
             <Field label="Vacancy" suffix="%" step={1}
                    value={raw.ivVacancyPct} onChange={set("ivVacancyPct")}
                    hint="Of the rent, every year"
@@ -2248,7 +2256,7 @@ function InvestTab({ raw, set, setRaw, p, iv }) {
                    value={raw.ivMgmtPct} onChange={set("ivMgmtPct")}
                    hint="Of the rent you collect"
                    tip="What an agency charges to find tenants, collect rent and take the 2am phone call. Set it to zero if you will do it yourself — but that is a job, not a saving." />
-          </div>
+          </FieldGroup>
           <p className="text-caption text-ink-secondary mt-3 leading-[1.45]">
             Fixed costs grow with inflation at {trim(p.inflPct)}%; the three
             percentages scale with collected rent. None of them are part of net
@@ -2271,7 +2279,7 @@ function InvestTab({ raw, set, setRaw, p, iv }) {
           answer moves with it.
         </p>
 
-        <div className="ds-field-grid rvb-fields">
+        <FieldGroup className={fieldRow}>
           <Field label="Investment return" suffix="%/yr" step={0.5}
                  value={raw.investPct} onChange={set("investPct")}
                  tip="What the money would have earned in the market instead. This is the rate the whole comparison turns on: a point either way moves the answer more than almost anything else on the page." />
@@ -2287,7 +2295,7 @@ function InvestTab({ raw, set, setRaw, p, iv }) {
           <Field label="Your marginal tax rate" suffix="%" step={1}
                  value={raw.marginalTaxPct} onChange={set("marginalTaxPct")}
                  tip="The rate on the next dollar you earn. Rental profit is taxed at this rate, and a rental loss is worth this much back to you." />
-        </div>
+        </FieldGroup>
 
         <div className="mt-4 border-t border-line pt-3">
           <Eyebrow>What counts as opportunity cost here</Eyebrow>
@@ -2325,7 +2333,7 @@ function InvestTab({ raw, set, setRaw, p, iv }) {
               "gain it shelters is only half-taxed. It also cannot create or increase a " +
               "rental loss."}
         </p>
-        <div className="ds-field-grid rvb-fields">
+        <FieldGroup className={fieldRow}>
           <Field label="Building share of value" suffix="%" step={5}
                  value={raw.ivBuildingPct} onChange={set("ivBuildingPct")}
                  hint="Land is never depreciated. 55–70% is usual" />
@@ -2334,7 +2342,7 @@ function InvestTab({ raw, set, setRaw, p, iv }) {
                    value={raw.usIncome} onChange={set("usIncome")}
                    hint="Sets how much of a rental loss you can deduct now" />
           )}
-        </div>
+        </FieldGroup>
         {!us && (
           <label className="flex items-center gap-2 min-h-target cursor-pointer mt-3">
             <input className="accent-signal size-5 shrink-0"
@@ -2564,7 +2572,7 @@ function PrepayTab({ raw, set, p, pp, onCopyConditions }) {
           <p className="text-caption text-ink-secondary mb-3">
             A standalone loan — not tied to the price on the first tab.
           </p>
-          <div className="ds-field-grid rvb-fields">
+          <FieldGroup className={fieldRow}>
             <Field label="Mortgage amount" prefix="$" step={10000} value={raw.ppLoan} onChange={set("ppLoan")} />
             <Field label="Interest rate" suffix="%" step={0.05} value={raw.ppRate} onChange={set("ppRate")} />
             <Field label="Amortization" suffix="yr" step={1} value={raw.ppAmort} onChange={set("ppAmort")} />
@@ -2575,7 +2583,7 @@ function PrepayTab({ raw, set, p, pp, onCopyConditions }) {
               <Field label="Rate at renewal" suffix="%" step={0.05} value={raw.ppRenewalRate}
                      onChange={set("ppRenewalRate")} hint="The big unknown" />
             )}
-          </div>
+          </FieldGroup>
           <Button className="mt-3.5 text-caption text-link bg-transparent border border-line rounded-control py-1.75 px-2.75 cursor-pointer"
             type="button"
             onClick={onCopyConditions}
@@ -2594,7 +2602,7 @@ function PrepayTab({ raw, set, p, pp, onCopyConditions }) {
 
           {modeB ? (
             <>
-              <div className="ds-field-grid rvb-fields mt-3">
+              <FieldGroup className={`${fieldRow} mt-3`}>
                 <Field
                   label="Pay it off in" suffix="yr" step={1}
                   value={raw.ppTargetAmort} onChange={set("ppTargetAmort")}
@@ -2602,7 +2610,7 @@ function PrepayTab({ raw, set, p, pp, onCopyConditions }) {
                     ? usd(pp.modeBPmt) + "/mo to start, vs " + usd(pp.basePmt) + " today"
                     : undefined}
                 />
-              </div>
+              </FieldGroup>
               <p className="text-caption text-ink-secondary mt-2.5 leading-[1.5]">
                 The extra-payment levers are off in this mode: a lump sum would
                 make the target date wrong, and bi-weekly is redundant once the
@@ -2618,7 +2626,7 @@ function PrepayTab({ raw, set, p, pp, onCopyConditions }) {
             </>
           ) : (
             <>
-              <div className="ds-field-grid rvb-fields mt-3">
+              <FieldGroup className={`${fieldRow} mt-3`}>
                 <Field label="Extra payment" prefix="$" suffix="/mo" step={25}
                        value={raw.ppExtraMo} onChange={set("ppExtraMo")} />
                 <Field label="Annual lump sum" prefix="$" step={500}
@@ -2628,7 +2636,7 @@ function PrepayTab({ raw, set, p, pp, onCopyConditions }) {
                        value={raw.ppOneTime} onChange={set("ppOneTime")} />
                 <Field label="In year" step={1}
                        value={raw.ppOneTimeYear} onChange={set("ppOneTimeYear")} />
-              </div>
+              </FieldGroup>
               <label className="flex items-center gap-2 min-h-target cursor-pointer mt-2.5">
                 <input className="accent-signal size-5 shrink-0" type="checkbox" checked={!!raw.ppBiweekly}
                        onChange={(e) => set("ppBiweekly")(e.target.checked)}
@@ -2663,7 +2671,7 @@ function PrepayTab({ raw, set, p, pp, onCopyConditions }) {
           page. It's shared with the other tabs — change it here and every
           answer that depends on it moves too.
         </p>
-        <div className="ds-field-grid rvb-fields">
+        <FieldGroup className={fieldRow}>
           <Field label="Expected return" suffix="%/yr" step={0.5}
                  value={raw.investPct} onChange={set("investPct")}
                  tip="What the extra payments would have earned in the market instead." />
@@ -2678,7 +2686,7 @@ function PrepayTab({ raw, set, p, pp, onCopyConditions }) {
           <Field label="Your marginal tax rate" suffix="%" step={1}
                  value={raw.marginalTaxPct} onChange={set("marginalTaxPct")}
                  tip="The rate on the next dollar you earn." />
-        </div>
+        </FieldGroup>
 
         {R.itemizes && (
           <label className="flex items-center gap-2 min-h-target cursor-pointer mt-1">
@@ -3351,7 +3359,7 @@ export default function RentVsBuy() {
       className="rvb w-full bg-page text-ink font-sans min-h-full"
     >
       <div className="rvb-shell px-5 py-8 max-[621px]:px-4">
-        <SiteHeader project="calculator" appearance={appearance.preference}
+        <SiteHeader className="w-full max-w-none" project="calculator" appearance={appearance.preference}
           onAppearanceChange={(value) => appearanceController.setPreference(value)} />
         {/* Local calculator navigation stays separate from the wider site. */}
         {/* Underline tabs, as in every app's local navigation: the current tool is ink with
@@ -3394,7 +3402,7 @@ export default function RentVsBuy() {
         </nav>
 
         <main id="main" tabIndex={-1}>
-        <PageHeader title={notFound ? "Page not found" : ROUTE_BY_ID[tab].h1} description={notFound ? "Choose a calculator below to continue." : ROUTE_BY_ID[tab].lead} />
+        <PageHeader className="max-[620.98px]:py-6" title={notFound ? "Page not found" : ROUTE_BY_ID[tab].h1} description={notFound ? "Choose a calculator below to continue." : ROUTE_BY_ID[tab].lead} />
 
         {undo && (
           <div
@@ -3558,10 +3566,13 @@ export default function RentVsBuy() {
           <p className="calc-context">{r.breakeven === null
             ? `Owning doesn't pull ahead within ${p.horizonYears} years.`
             : `Owning pulls ahead ${r.breakeven > 0 ? "in " : ""}${beText}.`}</p>
-          <Disclosure title="How this comparison works" className="calc-assumptions">
+          <Disclosure className="calc-assumptions">
+            <DisclosureSummary>How this comparison works</DisclosureSummary>
+            <DisclosureContent>
             <p>Both households spend the same amount each month. The difference is invested at {p.investPct}%.
               The renter also invests the buyer’s {usd(r.cashToClose)} in closing cash.</p>
             {p.suiteRentMo > 0 && <p>Rental income reduces the cost of owning by {usd(y1.suite)} a month after vacancy and tax.</p>}
+            </DisclosureContent>
           </Disclosure>
 
           {/* The two levers that move the answer most */}
@@ -3636,11 +3647,11 @@ export default function RentVsBuy() {
                   </span>
                 </div>
                 {US ? (
-                  <div className="ds-field-grid rvb-fields mt-3">
+                  <FieldGroup className={`${fieldRow} mt-3`}>
                     <Field label="As a share of price" suffix="%" step={0.25}
                            value={raw.usClosingPct} onChange={set("usClosingPct")}
                            hint="0.5–2% is typical, and varies a lot by state" />
-                  </div>
+                  </FieldGroup>
                 ) : (
                   <>
                     <label className="flex items-center gap-2 min-h-target cursor-pointer mt-2">
@@ -3682,7 +3693,7 @@ export default function RentVsBuy() {
                     {US ? "Married, filing jointly" : "Buying with a partner"}
                   </span>
                 </label>
-                <div className="ds-field-grid rvb-fields mt-3">
+                <FieldGroup className={`${fieldRow} mt-3`}>
                   {!US && (
                     <>
                       <Field label="From a First Home Savings Account" prefix="$" step={1000} value={raw.fhsaUse} onChange={set("fhsaUse")} hint={"Tax-free \u00b7 limit " + usd(r.fhsaCap)}
@@ -3728,7 +3739,7 @@ export default function RentVsBuy() {
                         : "Only the gain is taxed"
                     }
                   />
-                </div>
+                </FieldGroup>
                 <div className="mt-2.5">
                   <div className="flex h-3 rounded-[2px] overflow-hidden">
                     {[
@@ -4402,9 +4413,9 @@ export default function RentVsBuy() {
 
               {showLedger && (
                 <div id="projection-ledger" className="mt-3">
-                  <DataTable maxHeight={340} aria-label="Year-by-year financial projection">
-                    <thead>
-                      <tr className="bg-raised">
+                  <Table maxHeight={340} aria-label="Year-by-year financial projection">
+                    <TableHeader>
+                      <TableRow className="bg-raised">
                         {[
                           ["Year", false],
                           ["Home value", false],
@@ -4417,7 +4428,7 @@ export default function RentVsBuy() {
                           ["Lead", false],
                         ].map(
                           ([h, small]) => (
-                            <th
+                            <TableHead
                               key={h}
                               className={small ? "rvb-hide-sm" : undefined}
                               style={{
@@ -4435,34 +4446,34 @@ export default function RentVsBuy() {
                               }}
                             >
                               {h}
-                            </th>
+                            </TableHead>
                           )
                         )}
-                      </tr>
-                    </thead>
-                    <tbody>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {r.years.map((y) => {
                         const lead = y.buyNW - y.rentNW;
                         return (
-                          <tr className="border-b border-line" key={y.year}>
-                            <td className="py-1.25 px-1.75 text-ink-secondary">{y.year}</td>
-                            <td className="py-1.25 px-1.75 text-right">{compact(y.homeValue)}</td>
-                            <td className="rvb-hide-sm py-1.25 px-1.75 text-right text-ink-secondary">{compact(y.balance)}</td>
-                            <td className="rvb-hide-sm py-1.25 px-1.75 text-right">{compact(y.equity)}</td>
-                            <td className="rvb-hide-sm py-1.25 px-1.75 text-right text-ink-secondary">{compact(y.buyOut)}</td>
-                            <td className="rvb-hide-sm py-1.25 px-1.75 text-right text-ink-secondary">{compact(y.rentOut)}</td>
-                            <td className="py-1.25 px-1.75 text-right text-link">{compact(y.buyNW)}</td>
-                            <td className="py-1.25 px-1.75 text-right text-chart-1">{compact(y.rentNW)}</td>
-                            <td className="py-1.25 px-1.75 text-right font-semibold"
+                          <TableRow className="border-b border-line" key={y.year}>
+                            <TableCell className="py-1.25 px-1.75 text-ink-secondary">{y.year}</TableCell>
+                            <TableCell className="py-1.25 px-1.75 text-right">{compact(y.homeValue)}</TableCell>
+                            <TableCell className="rvb-hide-sm py-1.25 px-1.75 text-right text-ink-secondary">{compact(y.balance)}</TableCell>
+                            <TableCell className="rvb-hide-sm py-1.25 px-1.75 text-right">{compact(y.equity)}</TableCell>
+                            <TableCell className="rvb-hide-sm py-1.25 px-1.75 text-right text-ink-secondary">{compact(y.buyOut)}</TableCell>
+                            <TableCell className="rvb-hide-sm py-1.25 px-1.75 text-right text-ink-secondary">{compact(y.rentOut)}</TableCell>
+                            <TableCell className="py-1.25 px-1.75 text-right text-link">{compact(y.buyNW)}</TableCell>
+                            <TableCell className="py-1.25 px-1.75 text-right text-chart-1">{compact(y.rentNW)}</TableCell>
+                            <TableCell className="py-1.25 px-1.75 text-right font-semibold"
                               style={{ color: lead >= 0 ? C.buy : C.rent }}
                             >
                               {(lead >= 0 ? "+" : "−") + compact(Math.abs(lead))}
-                            </td>
-                          </tr>
+                            </TableCell>
+                          </TableRow>
                         );
                       })}
-                    </tbody>
-                  </DataTable>
+                    </TableBody>
+                  </Table>
                 </div>
               )}
             </Panel>
